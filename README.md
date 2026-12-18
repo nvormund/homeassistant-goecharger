@@ -1,3 +1,21 @@
+# go-eCharger for Home Assistant — independent compatibility fork
+
+This is an independent compatibility fork of [Carsten Thiele's original go-eCharger integration](https://github.com/cathiele/homeassistant-goecharger). Many thanks to Carsten Thiele and all upstream contributors for creating and maintaining the project and sharing their work under the MIT license. Their original copyright notice and the full license are retained in [LICENSE](LICENSE).
+
+This fork is based on upstream version 0.27.0 and aims to address specific Home Assistant compatibility issues while preserving existing device identifiers, unique IDs and charging behavior. It is not an official go-e integration, is not endorsed by the upstream maintainers, and does not replace the original project.
+
+- [Compatibility changes, tests and safe migration notes](README-FORK.md)
+- [Releases for this fork](https://github.com/nvormund/homeassistant-goecharger/releases)
+- [Report an issue with this fork](https://github.com/nvormund/homeassistant-goecharger/issues) (please use this tracker for problems introduced by the fork, rather than contacting the upstream maintainers about our modifications)
+
+Version 0.27.1 is a candidate: eight offline regression tests passed locally, but a live Home Assistant/charger test is still required. Back up Home Assistant before replacing the integration files. Do not remove and re-add the existing integration configuration entry.
+
+---
+
+## Original project documentation
+
+The following documentation is preserved from the upstream project. Its installation URLs, HACS badge, and validation status refer to the original project, not this fork. To install the fork, follow README-FORK.md instead.
+
 # Home Assistant integration for the go-eCharger (WIP)
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/custom-components/hacs)
