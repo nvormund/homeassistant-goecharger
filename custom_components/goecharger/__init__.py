@@ -66,19 +66,16 @@ async def async_setup_entry(hass, config):
 
     await hass.data[DOMAIN]["coordinator"].async_refresh()
 
-    hass.async_create_task(
-        hass.config_entries.async_forward_entry_setups(config, ["sensor"])
-    )
-    hass.async_create_task(
-        hass.config_entries.async_forward_entry_setups(config, ["switch"])
-    )
+    await hass.config_entries.async_forward_entry_setups(config, ["sensor", "switch"])
     return True
 
 
 async def async_unload_entry(hass, entry):
     _LOGGER.debug(f"Unloading charger '{entry.data[CONF_NAME]}")
-    hass.data[DOMAIN]["api"].pop(entry.data[CONF_NAME])
-    return True
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, ["sensor", "switch"])
+    if unload_ok:
+        hass.data[DOMAIN]["api"].pop(entry.data[CONF_NAME], None)
+    return unload_ok
 
 
 class ChargerStateFetcher:
@@ -88,15 +85,20 @@ class ChargerStateFetcher:
     async def fetch_states(self):
         _LOGGER.debug('Updating status...')
         goeChargers = self._hass.data[DOMAIN]["api"]
-        data = self.coordinator.data if self.coordinator.data else {}
-        for chargerName in goeChargers.keys():
+        data = dict(self.coordinator.data or {})
+        # Setup/unload may change the dictionary while an executor job is awaited.
+        for chargerName, charger in tuple(goeChargers.items()):
+            if goeChargers.get(chargerName) is not charger:
+                continue
             _LOGGER.debug(f"update for '{chargerName}'..")
-            fetchedStatus = await self._hass.async_add_executor_job(goeChargers[chargerName].requestStatus)
+            fetchedStatus = await self._hass.async_add_executor_job(charger.requestStatus)
+            if goeChargers.get(chargerName) is not charger:
+                continue
             if fetchedStatus.get("car_status", "unknown") != "unknown":
                 data[chargerName] = fetchedStatus
             else:
                 _LOGGER.error(f"Unable to fetch state for Charger {chargerName}")
-        return data
+        return {name: status for name, status in data.items() if name in goeChargers}
 
 
 async def async_setup(hass: core.HomeAssistant, config: dict) -> bool:
