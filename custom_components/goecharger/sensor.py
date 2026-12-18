@@ -2,7 +2,8 @@
 import logging
 from homeassistant.const import (
     UnitOfTemperature,
-    UnitOfEnergy
+    UnitOfEnergy,
+    UnitOfPower
 )
 
 from homeassistant import core, config_entries
@@ -15,10 +16,10 @@ from homeassistant.components.sensor import (
 
 
 from .const import CONF_CHARGERS, DOMAIN, CONF_NAME, CONF_CORRECTION_FACTOR
+from .entity_ids import charger_entity_id
 
 AMPERE = 'A'
 VOLT = 'V'
-UnitOfEnergy.KILO_WATT = 'kW'
 CARD_ID = 'Card ID'
 PERCENT = '%'
 
@@ -30,11 +31,11 @@ _sensorUnits = {
     'charger_temp1': {'unit': UnitOfTemperature.CELSIUS, 'name': 'Charger Temp 1'},
     'charger_temp2': {'unit': UnitOfTemperature.CELSIUS, 'name': 'Charger Temp 2'},
     'charger_temp3': {'unit': UnitOfTemperature.CELSIUS, 'name': 'Charger Temp 3'},
-    'p_l1': {'unit': UnitOfEnergy.KILO_WATT, 'name': 'Power L1'},
-    'p_l2': {'unit': UnitOfEnergy.KILO_WATT, 'name': 'Power L2'},
-    'p_l3': {'unit': UnitOfEnergy.KILO_WATT, 'name': 'Power L3'},
-    'p_n': {'unit': UnitOfEnergy.KILO_WATT, 'name': 'Power N'},
-    'p_all': {'unit': UnitOfEnergy.KILO_WATT, 'name': 'Power All'},
+    'p_l1': {'unit': UnitOfPower.KILO_WATT, 'name': 'Power L1'},
+    'p_l2': {'unit': UnitOfPower.KILO_WATT, 'name': 'Power L2'},
+    'p_l3': {'unit': UnitOfPower.KILO_WATT, 'name': 'Power L3'},
+    'p_n': {'unit': UnitOfPower.KILO_WATT, 'name': 'Power N'},
+    'p_all': {'unit': UnitOfPower.KILO_WATT, 'name': 'Power All'},
     'current_session_charged_energy': {'unit': UnitOfEnergy.KILO_WATT_HOUR, 'name': 'Current Session charged'},
     'current_session_charged_energy_corrected': {'unit': UnitOfEnergy.KILO_WATT_HOUR, 'name': 'Current Session charged corrected'},
     'energy_total': {'unit': UnitOfEnergy.KILO_WATT_HOUR, 'name': 'Total Charged'},
@@ -141,7 +142,7 @@ def _create_sensors_for_charger(chargerName, hass, correctionFactor):
         entities.append(
             GoeChargerSensor(
                 hass.data[DOMAIN]["coordinator"],
-                f"sensor.goecharger_{chargerName}_{sensor}",
+                charger_entity_id("sensor", chargerName, sensor),
                 chargerName, sensorName, sensor, sensorUnit, sensorStateClass, sensorDeviceClass, correctionFactor
             )
         )
