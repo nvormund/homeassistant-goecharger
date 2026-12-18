@@ -2,15 +2,15 @@
   "domain": "goecharger",
   "name": "go-eCharger",
   "codeowners": [
-    "@cathiele"
+    "@nvormund"
   ],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/cathiele/homeassistant-goecharger",
+  "documentation": "https://github.com/nvormund/homeassistant-goecharger",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/cathiele/homeassistant-goecharger/issues",
+  "issue_tracker": "https://github.com/nvormund/homeassistant-goecharger/issues",
   "requirements": [
     "goecharger==0.0.16"
   ],
-  "version": "0.27.0"
+  "version": "0.27.1"
 }
