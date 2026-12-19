@@ -64,6 +64,17 @@ async def async_setup_entry(hass, config):
     charger = GoeCharger(config.data[CONF_HOST])
     hass.data[DOMAIN]["api"][name] = charger
 
+    # Config entries share a coordinator. Poll at the shortest requested
+    # interval, including legacy YAML chargers, without changing their IDs.
+    values = {**config.data, **config.options}
+    try:
+        seconds = int(values.get(CONF_SCAN_INTERVAL, DEFAULT_UPDATE_INTERVAL.total_seconds()))
+    except (TypeError, ValueError, OverflowError):
+        seconds = int(DEFAULT_UPDATE_INTERVAL.total_seconds())
+    seconds = min(max(seconds, int(MIN_UPDATE_INTERVAL.total_seconds())), 86400)
+    hass.data[DOMAIN]["entry_scan_intervals"][name] = timedelta(seconds=seconds)
+    _update_poll_interval(hass)
+
     await hass.data[DOMAIN]["coordinator"].async_refresh()
 
     await hass.config_entries.async_forward_entry_setups(config, ["sensor", "switch"])
@@ -75,7 +86,18 @@ async def async_unload_entry(hass, entry):
     unload_ok = await hass.config_entries.async_unload_platforms(entry, ["sensor", "switch"])
     if unload_ok:
         hass.data[DOMAIN]["api"].pop(entry.data[CONF_NAME], None)
+        hass.data[DOMAIN]["entry_scan_intervals"].pop(entry.data[CONF_NAME], None)
+        _update_poll_interval(hass)
     return unload_ok
+
+
+def _update_poll_interval(hass):
+    """Recalculate the shared polling cadence after setup or unload."""
+    data = hass.data[DOMAIN]
+    intervals = list(data["entry_scan_intervals"].values())
+    if data["legacy_scan_interval"] is not None:
+        intervals.append(data["legacy_scan_interval"])
+    data["coordinator"].update_interval = min(intervals, default=DEFAULT_UPDATE_INTERVAL)
 
 
 class ChargerStateFetcher:
@@ -140,6 +162,8 @@ async def async_setup(hass: core.HomeAssistant, config: dict) -> bool:
             chargerApi[chargerName] = goeCharger
 
     hass.data[DOMAIN]["api"] = chargerApi
+    hass.data[DOMAIN]["entry_scan_intervals"] = {}
+    hass.data[DOMAIN]["legacy_scan_interval"] = scan_interval if chargerApi else None
 
     chargeStateFecher = ChargerStateFetcher(hass)
 
