@@ -16,6 +16,22 @@
         "abort": {
         }
     },
+    "options": {
+        "step": {
+            "init": {
+                "title": "go-eCharger settings",
+                "description": "The charger name and network address remain unchanged. The shared polling interval is the shortest configured interval across chargers. Changing the correction factor changes the corrected energy readings.",
+                "data": {
+                    "scan_interval": "Polling interval (seconds, 10–86400)",
+                    "correction_factor": "Energy correction factor"
+                }
+            }
+        },
+        "error": {
+            "invalid_scan_interval": "Enter a whole number from 10 to 86400 seconds.",
+            "invalid_correction_factor": "Enter a finite number greater than zero, for example 1.0."
+        }
+    },
     "services": {
         "set_max_current": {
             "name": "Set max current",

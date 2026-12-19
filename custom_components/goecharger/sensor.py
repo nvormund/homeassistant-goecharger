@@ -156,16 +156,17 @@ async def async_setup_entry(
     async_add_entities,
 ):
     _LOGGER.debug("setup sensors...")
-    config = config_entry.as_dict()["data"]
+    config = config_entry.data
 
     chargerName = config[CONF_NAME]
 
     correctionFactor = 1.0
-    if CONF_CORRECTION_FACTOR in config:
-        try:
-            correctionFactor = float(config[CONF_CORRECTION_FACTOR])
-        except:
-            correctionFactor = 1.0 
+    try:
+        correctionFactor = float(config_entry.options.get(
+            CONF_CORRECTION_FACTOR, config.get(CONF_CORRECTION_FACTOR, "1.0")
+        ))
+    except (TypeError, ValueError, OverflowError):
+        correctionFactor = 1.0
 
     _LOGGER.debug(f"charger name: '{chargerName}'")
     _LOGGER.debug(f"config: '{config}'")

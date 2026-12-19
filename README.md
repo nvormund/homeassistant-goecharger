@@ -8,7 +8,7 @@ This fork is based on upstream version 0.27.0 and aims to address specific Home 
 - [Releases for this fork](https://github.com/nvormund/homeassistant-goecharger/releases)
 - [Report an issue with this fork](https://github.com/nvormund/homeassistant-goecharger/issues) (please use this tracker for problems introduced by the fork, rather than contacting the upstream maintainers about our modifications)
 
-Version 0.27.1 is a candidate: eight offline regression tests passed locally, but a live Home Assistant/charger test is still required. Back up Home Assistant before replacing the integration files. Do not remove and re-add the existing integration configuration entry.
+Version 0.27.2 is a candidate that repairs the settings dialog and applies polling and correction-factor options. Fifteen offline regression tests passed locally. Version 0.27.1 was tested on one live Home Assistant 2026.12 installation; the new settings changes still need live verification. Back up Home Assistant before updating. When updating this fork, keep the existing integration configuration entry.
 
 ---
 

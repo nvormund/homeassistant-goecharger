@@ -16,6 +16,22 @@
         "abort": {
         }
     },
+    "options": {
+        "step": {
+            "init": {
+                "title": "go-eCharger-Einstellungen",
+                "description": "Name und Netzwerkadresse bleiben unverändert. Das gemeinsame Abfrageintervall entspricht dem kürzesten eingestellten Intervall aller Wallboxen. Durch Änderung des Korrekturfaktors ändern sich die korrigierten Energiewerte.",
+                "data": {
+                    "scan_interval": "Abfrageintervall (Sekunden, 10–86400)",
+                    "correction_factor": "Energie-Korrekturfaktor"
+                }
+            }
+        },
+        "error": {
+            "invalid_scan_interval": "Bitte eine ganze Zahl zwischen 10 und 86400 Sekunden eingeben.",
+            "invalid_correction_factor": "Bitte eine endliche Zahl größer als null eingeben, z. B. 1.0."
+        }
+    },
     "services": {
         "set_max_current": {
             "name": "Setze maximalen Strom",
